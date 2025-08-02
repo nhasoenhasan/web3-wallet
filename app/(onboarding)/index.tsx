@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { Button } from "@/components/Button";
 import Text from "@/components/Text";
 import spacing from "@/theme/spaces";
+// const { Hyperliquid } = require('hyperliquid');
 
 export default function Index() {
     const router = useRouter();
