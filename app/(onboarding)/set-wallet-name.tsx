@@ -9,6 +9,10 @@ import spacing from "@/theme/spaces";
 import { useRouter } from "expo-router";
 import { TextInput } from "@/components/TextInput";
 import { Button } from "@/components/Button";
+import BottomSheet from "@/components/BottomSheet";
+import SimpleCircularProfile from "@/components/DarkCircularProfile";
+
+import * as ImagePicker from "expo-image-picker";
 
 interface SetWalletNameProps {
   name: string;
@@ -45,7 +49,13 @@ const SetWalletNameComponent = (props: SetWalletNameProps) => {
   );
 };
 
-const SetDisplayImageComponent = () => {
+interface PropsSetDisplayImageComponent {
+  onPress: () => void;
+}
+
+const SetDisplayImageComponent = ({
+  onPress,
+}: PropsSetDisplayImageComponent) => {
   return (
     <>
       <View style={styles.spacingXXL} />
@@ -57,7 +67,11 @@ const SetDisplayImageComponent = () => {
         {"Let’s choose an avatar for your wallet. This is visible only to you."}
       </Text>
       <View style={styles.spacingXXL} />
-      <TouchableOpacity style={styles.buttonCamera} activeOpacity={0.7}>
+      <TouchableOpacity
+        style={styles.buttonCamera}
+        activeOpacity={0.7}
+        onPress={onPress}
+      >
         <View>
           <Image
             source={require("@/assets/images/icons/add.png")}
@@ -76,6 +90,9 @@ export default function SetWalletName() {
   const router = useRouter();
 
   const [name, setName] = useState("");
+  const [visible, setVisible] = useState<boolean>(false);
+
+  const [image, setImage] = useState<string>('')
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -95,8 +112,34 @@ export default function SetWalletName() {
     });
   }, [step]);
 
+  const handleOpenModal = () => setVisible(true);
+
+  const handlePickMedia = async () => {
+    console.log('Masuk sini........');
+    
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"], // Gunakan array string
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 1,
+      });
+
+      console.log('Res :', result);
+      
+      if (!result.canceled) {
+        console.log(result.assets[0].uri);
+      }
+    } catch (error) {
+      console.log('Error :', error);
+      
+    }
+  };
+
   return (
     <View style={styles.container}>
+      <BottomSheet visible={visible} onClose={() => setVisible(false)} onChooseImage={handlePickMedia} />
+        {/* Button Pick Images */}
       <View style={styles.textContainer}>
         {step === 1 && (
           <SetWalletNameComponent
@@ -107,8 +150,11 @@ export default function SetWalletName() {
           />
         )}
 
-        {step === 2 && <SetDisplayImageComponent />}
+        {step === 2 && <SetDisplayImageComponent onPress={handleOpenModal} />}
       </View>
+
+      {/* {step === 2 && <SetDisplayImageComponent onPress={handleOpenModal} />} */}
+
       <View style={styles.buttonContainer}>
         {step === 2 && (
           <>
@@ -126,11 +172,13 @@ export default function SetWalletName() {
           </>
         )}
 
-        <Button
-          title="Continue"
-          onPress={() => setStep(step + 1)}
-          variant="whiteButton"
-        />
+        {!visible && (
+          <Button
+            title="Continue"
+            onPress={() => setStep(step + 1)}
+            variant="whiteButton"
+          />
+        )}
       </View>
     </View>
   );
@@ -181,7 +229,7 @@ const styles = StyleSheet.create({
     color: "gray",
   },
   captionText: {
-    color: 'gray',
+    color: "gray",
   },
   buttonContainer: {
     width: "100%",
