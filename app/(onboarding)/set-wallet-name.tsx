@@ -1,4 +1,4 @@
-import { StyleSheet, TouchableOpacity, View, Image } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import StepProgress from "@/components/StepProgress";
 import Text from "@/components/Text";
 import Icon from "@/components/Icon";
@@ -9,20 +9,14 @@ import spacing from "@/theme/spaces";
 import { useRouter } from "expo-router";
 import { TextInput } from "@/components/TextInput";
 import { Button } from "@/components/Button";
-import BottomSheet from "@/components/BottomSheet";
-import SimpleCircularProfile from "@/components/DarkCircularProfile";
-
-import * as ImagePicker from "expo-image-picker";
 
 interface SetWalletNameProps {
   name: string;
   setName: (name: string) => void;
-  setStep: (step: number) => void;
-  step: number;
 }
 
 const SetWalletNameComponent = (props: SetWalletNameProps) => {
-  const { name = "", setName, setStep, step } = props;
+  const { name = "", setName } = props;
   return (
     <>
       <View style={styles.spacingXXL} />
@@ -49,50 +43,12 @@ const SetWalletNameComponent = (props: SetWalletNameProps) => {
   );
 };
 
-interface PropsSetDisplayImageComponent {
-  onPress: () => void;
-}
-
-const SetDisplayImageComponent = ({
-  onPress,
-}: PropsSetDisplayImageComponent) => {
-  return (
-    <>
-      <View style={styles.spacingXXL} />
-      <Text style={styles.titleText} variant="H3Medium">
-        {"Set a Display Image"}
-      </Text>
-      <View style={styles.spacingSM} />
-      <Text style={styles.bodyText} variant="BodyRegular">
-        {"Let’s choose an avatar for your wallet. This is visible only to you."}
-      </Text>
-      <View style={styles.spacingXXL} />
-      <TouchableOpacity
-        style={styles.buttonCamera}
-        activeOpacity={0.7}
-        onPress={onPress}
-      >
-        <View>
-          <Image
-            source={require("@/assets/images/icons/add.png")}
-            style={styles.iconAdd}
-          />
-        </View>
-      </TouchableOpacity>
-      <View style={styles.spacinglg} />
-    </>
-  );
-};
-
 export default function SetWalletName() {
-  const [step, setStep] = useState(1);
+  const step = 1; // Fixed step for this component
   const navigation = useNavigation();
   const router = useRouter();
 
   const [name, setName] = useState("");
-  const [visible, setVisible] = useState<boolean>(false);
-
-  const [image, setImage] = useState<string>('')
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -112,73 +68,18 @@ export default function SetWalletName() {
     });
   }, [step]);
 
-  const handleOpenModal = () => setVisible(true);
-
-  const handlePickMedia = async () => {
-    console.log('Masuk sini........');
-    
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"], // Gunakan array string
-        allowsEditing: true,
-        aspect: [4, 3],
-        quality: 1,
-      });
-
-      console.log('Res :', result);
-      
-      if (!result.canceled) {
-        console.log(result.assets[0].uri);
-      }
-    } catch (error) {
-      console.log('Error :', error);
-      
-    }
-  };
-
   return (
     <View style={styles.container}>
-      <BottomSheet visible={visible} onClose={() => setVisible(false)} onChooseImage={handlePickMedia} />
-        {/* Button Pick Images */}
       <View style={styles.textContainer}>
-        {step === 1 && (
-          <SetWalletNameComponent
-            name={name}
-            setName={setName}
-            setStep={setStep}
-            step={step}
-          />
-        )}
-
-        {step === 2 && <SetDisplayImageComponent onPress={handleOpenModal} />}
+        <SetWalletNameComponent name={name} setName={setName} />
       </View>
 
-      {/* {step === 2 && <SetDisplayImageComponent onPress={handleOpenModal} />} */}
-
       <View style={styles.buttonContainer}>
-        {step === 2 && (
-          <>
-            <Text
-              style={{
-                ...styles.captionText,
-                color: "gray",
-                alignSelf: "center",
-              }}
-              variant="BodyMedium"
-            >
-              {"You can always change your image later."}
-            </Text>
-            <View style={styles.spacinglg} />
-          </>
-        )}
-
-        {!visible && (
-          <Button
-            title="Continue"
-            onPress={() => setStep(step + 1)}
-            variant="whiteButton"
-          />
-        )}
+        <Button
+          title="Continue"
+          onPress={() => router.navigate("/set-display-image")}
+          variant="whiteButton"
+        />
       </View>
     </View>
   );
