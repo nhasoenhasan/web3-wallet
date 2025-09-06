@@ -1,4 +1,4 @@
-import { StyleSheet, TouchableOpacity, View, Image } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import StepProgress from "@/components/StepProgress";
 import Text from "@/components/Text";
 import Icon from "@/components/Icon";
@@ -13,12 +13,10 @@ import { Button } from "@/components/Button";
 interface SetWalletNameProps {
   name: string;
   setName: (name: string) => void;
-  setStep: (step: number) => void;
-  step: number;
 }
 
 const SetWalletNameComponent = (props: SetWalletNameProps) => {
-  const { name = "", setName, setStep, step } = props;
+  const { name = "", setName } = props;
   return (
     <>
       <View style={styles.spacingXXL} />
@@ -45,33 +43,8 @@ const SetWalletNameComponent = (props: SetWalletNameProps) => {
   );
 };
 
-const SetDisplayImageComponent = () => {
-  return (
-    <>
-      <View style={styles.spacingXXL} />
-      <Text style={styles.titleText} variant="H3Medium">
-        {"Set a Display Image"}
-      </Text>
-      <View style={styles.spacingSM} />
-      <Text style={styles.bodyText} variant="BodyRegular">
-        {"Let’s choose an avatar for your wallet. This is visible only to you."}
-      </Text>
-      <View style={styles.spacingXXL} />
-      <TouchableOpacity style={styles.buttonCamera} activeOpacity={0.7}>
-        <View>
-          <Image
-            source={require("@/assets/images/icons/add.png")}
-            style={styles.iconAdd}
-          />
-        </View>
-      </TouchableOpacity>
-      <View style={styles.spacinglg} />
-    </>
-  );
-};
-
 export default function SetWalletName() {
-  const [step, setStep] = useState(1);
+  const step = 1; // Fixed step for this component
   const navigation = useNavigation();
   const router = useRouter();
 
@@ -98,37 +71,13 @@ export default function SetWalletName() {
   return (
     <View style={styles.container}>
       <View style={styles.textContainer}>
-        {step === 1 && (
-          <SetWalletNameComponent
-            name={name}
-            setName={setName}
-            setStep={setStep}
-            step={step}
-          />
-        )}
-
-        {step === 2 && <SetDisplayImageComponent />}
+        <SetWalletNameComponent name={name} setName={setName} />
       </View>
-      <View style={styles.buttonContainer}>
-        {step === 2 && (
-          <>
-            <Text
-              style={{
-                ...styles.captionText,
-                color: "gray",
-                alignSelf: "center",
-              }}
-              variant="BodyMedium"
-            >
-              {"You can always change your image later."}
-            </Text>
-            <View style={styles.spacinglg} />
-          </>
-        )}
 
+      <View style={styles.buttonContainer}>
         <Button
           title="Continue"
-          onPress={() => setStep(step + 1)}
+          onPress={() => router.navigate("/set-display-image")}
           variant="whiteButton"
         />
       </View>
@@ -181,7 +130,7 @@ const styles = StyleSheet.create({
     color: "gray",
   },
   captionText: {
-    color: 'gray',
+    color: "gray",
   },
   buttonContainer: {
     width: "100%",

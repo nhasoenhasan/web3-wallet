@@ -1,7 +1,5 @@
 import React from "react";
-import { View } from "react-native";
-import { ArrowLeft } from "@/assets/icons";
-import { Add } from "@/assets/icons";
+import { ArrowLeft, Add, Image, Camera, Emoji, Close } from "@/assets/icons";
 
 const withIconProps = (Icon: React.FC<React.SVGProps<SVGSVGElement>>) => 
   ({ width, height, color }: { width: number; height: number; color: string }) => (
@@ -11,8 +9,11 @@ const withIconProps = (Icon: React.FC<React.SVGProps<SVGSVGElement>>) =>
 const iconMap: Record<string, React.ComponentType<{ width: number; height: number; color: string }>> = {
   arrow_left: withIconProps(ArrowLeft),
   add: withIconProps(Add),
+  camera: withIconProps(Camera),
+  emoji: withIconProps(Emoji),
+  image: withIconProps(Image),
+  close: withIconProps(Close),
 };
-
 interface IconProps {
   name?: any;
   width?: number;
